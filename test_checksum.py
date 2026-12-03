@@ -26,3 +26,14 @@ class ChecksumTest(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(output.split()[0], "a9993e364706816aba3e25717850c26c9cd0d89d")
+
+    def test_quiet_output_has_only_the_digest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data"
+            path.write_text("abc")
+            output = subprocess.check_output(
+                [sys.executable, "checksum.py", "--quiet", str(path)], text=True
+            )
+            self.assertEqual(
+                output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
+            )

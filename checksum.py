@@ -12,6 +12,9 @@ def main():
         default="sha256",
         help="hash algorithm to use (default: sha256)",
     )
+    parser.add_argument(
+        "--quiet", action="store_true", help="print only the checksum"
+    )
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
     digest = hashlib.new(args.algorithm)
@@ -21,7 +24,10 @@ def main():
                 digest.update(chunk)
     except OSError as error:
         parser.exit(1, f"{error}\n")
-    print(f"{digest.hexdigest()}  {args.file}")
+    if args.quiet:
+        print(digest.hexdigest())
+    else:
+        print(f"{digest.hexdigest()}  {args.file}")
 
 
 if __name__ == "__main__":
