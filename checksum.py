@@ -19,6 +19,9 @@ def main():
     parser.add_argument(
         "--quiet", action="store_true", help="print only the checksum"
     )
+    parser.add_argument(
+        "--check", metavar="DIGEST", help="check the file against a known checksum"
+    )
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
     digest = hashlib.new(args.algorithm)
@@ -33,11 +36,16 @@ def main():
                     digest.update(chunk)
         except OSError as error:
             parser.exit(1, f"{error}\n")
+    calculated = digest.hexdigest()
+    if args.check:
+        matches = calculated.lower() == args.check.lower()
+        print(f"{args.file}: {'OK' if matches else 'FAILED'}")
+        return 0 if matches else 1
     if args.quiet:
-        print(digest.hexdigest())
+        print(calculated)
     else:
-        print(f"{digest.hexdigest()}  {args.file}")
+        print(f"{calculated}  {args.file}")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
