@@ -1,6 +1,7 @@
 """Print the SHA-256 checksum of a file."""
 import argparse
 import hashlib
+import sys
 from pathlib import Path
 
 __version__ = "1.0.0"
@@ -21,12 +22,17 @@ def main():
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
     digest = hashlib.new(args.algorithm)
-    try:
-        with args.file.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(65536), b""):
-                digest.update(chunk)
-    except OSError as error:
-        parser.exit(1, f"{error}\n")
+    if args.file == Path("-"):
+        stream = sys.stdin.buffer
+        for chunk in iter(lambda: stream.read(65536), b""):
+            digest.update(chunk)
+    else:
+        try:
+            with args.file.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(65536), b""):
+                    digest.update(chunk)
+        except OSError as error:
+            parser.exit(1, f"{error}\n")
     if args.quiet:
         print(digest.hexdigest())
     else:

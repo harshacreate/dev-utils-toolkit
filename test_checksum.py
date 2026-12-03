@@ -43,3 +43,13 @@ class ChecksumTest(unittest.TestCase):
             self.assertEqual(
                 output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
             )
+
+    def test_reads_standard_input(self):
+        output = subprocess.check_output(
+            [sys.executable, "checksum.py", "--quiet", "-"],
+            input="abc",
+            text=True,
+        )
+        self.assertEqual(
+            output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
+        )
