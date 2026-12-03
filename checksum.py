@@ -6,9 +6,15 @@ from pathlib import Path
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--algorithm",
+        choices=sorted(hashlib.algorithms_guaranteed),
+        default="sha256",
+        help="hash algorithm to use (default: sha256)",
+    )
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
-    digest = hashlib.sha256()
+    digest = hashlib.new(args.algorithm)
     try:
         with args.file.open("rb") as stream:
             for chunk in iter(lambda: stream.read(65536), b""):

@@ -16,3 +16,13 @@ class ChecksumTest(unittest.TestCase):
             self.assertEqual(output.split()[0],
                              "e3b0c44298fc1c149afbf4c8996fb924"
                              "27ae41e4649b934ca495991b7852b855")
+
+    def test_can_choose_sha1(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data"
+            path.write_text("abc")
+            output = subprocess.check_output(
+                [sys.executable, "checksum.py", "--algorithm", "sha1", str(path)],
+                text=True,
+            )
+            self.assertEqual(output.split()[0], "a9993e364706816aba3e25717850c26c9cd0d89d")
