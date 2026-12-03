@@ -54,6 +54,18 @@ class ChecksumTest(unittest.TestCase):
             output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
         )
 
+    def test_can_set_read_chunk_size(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data"
+            path.write_text("abc")
+            output = subprocess.check_output(
+                [sys.executable, "checksum.py", "--quiet", "--chunk-size", "1", str(path)],
+                text=True,
+            )
+            self.assertEqual(
+                output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
+            )
+
     def test_check_accepts_matching_digest(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "data"

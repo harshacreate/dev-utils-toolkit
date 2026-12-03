@@ -22,17 +22,20 @@ def main():
     parser.add_argument(
         "--check", metavar="DIGEST", help="check the file against a known checksum"
     )
+    parser.add_argument(
+        "--chunk-size", type=int, default=65536, help="bytes read at a time (default: 65536)"
+    )
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
     digest = hashlib.new(args.algorithm)
     if args.file == Path("-"):
         stream = sys.stdin.buffer
-        for chunk in iter(lambda: stream.read(65536), b""):
+        for chunk in iter(lambda: stream.read(args.chunk_size), b""):
             digest.update(chunk)
     else:
         try:
             with args.file.open("rb") as stream:
-                for chunk in iter(lambda: stream.read(65536), b""):
+                for chunk in iter(lambda: stream.read(args.chunk_size), b""):
                     digest.update(chunk)
         except OSError as error:
             parser.exit(1, f"{error}\n")
