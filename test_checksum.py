@@ -69,3 +69,15 @@ class ChecksumTest(unittest.TestCase):
                 text=True,
             )
             self.assertEqual(output, f"{path}: OK\n")
+
+    def test_check_rejects_wrong_digest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data"
+            path.write_text("abc")
+            result = subprocess.run(
+                [sys.executable, "checksum.py", "--check", "0" * 64, str(path)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, f"{path}: FAILED\n")
