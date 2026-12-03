@@ -6,6 +6,12 @@ from pathlib import Path
 
 
 class ChecksumTest(unittest.TestCase):
+    def test_version(self):
+        output = subprocess.check_output(
+            [sys.executable, "checksum.py", "--version"], text=True
+        )
+        self.assertEqual(output, "checksum 1.0.0\n")
+
     def test_empty_file(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "empty file"

@@ -3,9 +3,12 @@ import argparse
 import hashlib
 from pathlib import Path
 
+__version__ = "1.0.0"
+
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="checksum", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "--algorithm",
         choices=sorted(hashlib.algorithms_guaranteed),
