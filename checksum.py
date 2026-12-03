@@ -7,6 +7,13 @@ from pathlib import Path
 __version__ = "1.0.0"
 
 
+def positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
 def main():
     parser = argparse.ArgumentParser(prog="checksum", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -23,7 +30,10 @@ def main():
         "--check", metavar="DIGEST", help="check the file against a known checksum"
     )
     parser.add_argument(
-        "--chunk-size", type=int, default=65536, help="bytes read at a time (default: 65536)"
+        "--chunk-size",
+        type=positive_int,
+        default=65536,
+        help="bytes read at a time (default: 65536)",
     )
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
