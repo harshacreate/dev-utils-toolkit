@@ -14,6 +14,28 @@ python3 checksum.py README.md
 python3 checksum.py "/path/to/my archive.zip"
 ```
 
+## Options
+
+Choose a supported hash algorithm when a download provides a different digest.
+
+```sh
+python3 checksum.py --algorithm sha512 archive.zip
+```
+
+Use `--quiet` when another command needs only the digest. Use `-` to read data
+from standard input.
+
+```sh
+printf 'hello' | python3 checksum.py --quiet -
+```
+
+Compare a file with a known SHA-256 checksum. The command prints `OK` when the
+values match and exits with status 1 when they do not.
+
+```sh
+python3 checksum.py --check <expected-sha256> archive.zip
+```
+
 To check the output against a known value on macOS, hash the empty input device.
 
 ```console
