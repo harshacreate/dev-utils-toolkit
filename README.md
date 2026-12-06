@@ -29,11 +29,11 @@ from standard input.
 printf 'hello' | python3 checksum.py --quiet -
 ```
 
-Compare a file with a known SHA-256 checksum. The command prints `OK` when the
+Check the text `hello` against its known SHA-256 checksum. To check a file, replace the final `-` with its path and use the checksum for that file. The command prints `OK` when the
 values match and exits with status 1 when they do not.
 
 ```sh
-python3 checksum.py --check <expected-sha256> archive.zip
+printf 'hello' | python3 checksum.py --check 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 -
 ```
 
 To check the output against a known value on macOS, hash the empty input device.
