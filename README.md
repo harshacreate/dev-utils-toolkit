@@ -22,6 +22,14 @@ Choose a supported hash algorithm when a download provides a different digest.
 python3 checksum.py --algorithm sha512 archive.zip
 ```
 
+Use `--chunk-size` to set how many bytes are read at a time. The default is
+64 KiB (65536 bytes). This example reads 1 MiB at a time and produces the same
+checksum as the default.
+
+```sh
+python3 checksum.py --chunk-size 1048576 archive.zip
+```
+
 Use `--quiet` when another command needs only the digest. Use `-` to read data
 from standard input.
 
