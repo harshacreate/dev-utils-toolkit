@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -105,3 +106,35 @@ class ChecksumTest(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 1)
             self.assertEqual(result.stdout, f"{path}: FAILED\n")
+
+    def test_shake_algorithms_are_usage_errors(self):
+        for algorithm in ("shake_128", "shake_256"):
+            for source in ("README.md", "-"):
+                with self.subTest(algorithm=algorithm, source=source):
+                    result = subprocess.run(
+                        [sys.executable, "checksum.py", "--algorithm", algorithm, source],
+                        input="abc", capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("invalid choice", result.stderr)
+                    self.assertIn(algorithm, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertEqual(result.stdout, "")
+
+    def test_help_lists_only_fixed_length_algorithms(self):
+        output = subprocess.check_output(
+            [sys.executable, "checksum.py", "--help"], text=True
+        )
+        self.assertNotIn("shake_128", output)
+        self.assertNotIn("shake_256", output)
+        self.assertIn("sha256", output)
+        self.assertIn("sha512", output)
+
+    def test_all_guaranteed_fixed_length_algorithms_work(self):
+        for algorithm in sorted(hashlib.algorithms_guaranteed - {"shake_128", "shake_256"}):
+            with self.subTest(algorithm=algorithm):
+                output = subprocess.check_output(
+                    [sys.executable, "checksum.py", "--algorithm", algorithm, "--quiet", "-"],
+                    input="abc", text=True,
+                )
+                self.assertEqual(output, hashlib.new(algorithm, b"abc").hexdigest() + "\n")

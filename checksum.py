@@ -19,9 +19,9 @@ def main():
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "--algorithm",
-        choices=sorted(hashlib.algorithms_guaranteed),
+        choices=sorted(hashlib.algorithms_guaranteed - {"shake_128", "shake_256"}),
         default="sha256",
-        help="hash algorithm to use (default: sha256)",
+        help="fixed-length hash algorithm to use (default: sha256)",
     )
     parser.add_argument(
         "--quiet", action="store_true", help="print only the checksum"
