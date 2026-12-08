@@ -78,6 +78,15 @@ class ChecksumTest(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("must be a positive integer", result.stderr)
 
+    def test_empty_expected_digest_fails_verification(self):
+        result = subprocess.run(
+            [sys.executable, "checksum.py", "--check", "", "-"],
+            input=b"abc",
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b"-: FAILED\n")
+
     def test_check_accepts_matching_digest(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "data"
