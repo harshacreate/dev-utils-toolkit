@@ -44,6 +44,22 @@ class ChecksumTest(unittest.TestCase):
                 output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
             )
 
+    def test_explicit_dash_path_reads_the_file(self):
+        script = Path("checksum.py").resolve()
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "-").write_bytes(b"abc")
+            result = subprocess.run(
+                [sys.executable, str(script), "./-"],
+                cwd=folder,
+                input=b"different input",
+                capture_output=True,
+                check=True,
+            )
+        self.assertEqual(
+            result.stdout,
+            b"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  ./-\n",
+        )
+
     def test_reads_standard_input(self):
         output = subprocess.check_output(
             [sys.executable, "checksum.py", "--quiet", "-"],

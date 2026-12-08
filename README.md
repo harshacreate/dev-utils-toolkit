@@ -31,7 +31,7 @@ python3 checksum.py --chunk-size 1048576 archive.zip
 ```
 
 Use `--quiet` when another command needs only the digest. Use `-` to read data
-from standard input.
+from standard input. Use `./-` to hash a file named `-` in the current directory.
 
 ```sh
 printf 'hello' | python3 checksum.py --quiet -
