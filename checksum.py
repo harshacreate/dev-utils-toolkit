@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import sys
-from pathlib import Path
 
 __version__ = "1.0.0"
 
@@ -35,16 +34,16 @@ def main():
         default=65536,
         help="bytes read at a time (default: 65536)",
     )
-    parser.add_argument("file", type=Path)
+    parser.add_argument("file")
     args = parser.parse_args()
     digest = hashlib.new(args.algorithm)
-    if args.file == Path("-"):
+    if args.file == "-":
         stream = sys.stdin.buffer
         for chunk in iter(lambda: stream.read(args.chunk_size), b""):
             digest.update(chunk)
     else:
         try:
-            with args.file.open("rb") as stream:
+            with open(args.file, "rb") as stream:
                 for chunk in iter(lambda: stream.read(args.chunk_size), b""):
                     digest.update(chunk)
         except OSError as error:
