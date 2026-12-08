@@ -50,7 +50,7 @@ def main():
         except OSError as error:
             parser.exit(1, f"{error}\n")
     calculated = digest.hexdigest()
-    if args.check:
+    if args.check is not None:
         matches = calculated.lower() == args.check.lower()
         print(f"{args.file}: {'OK' if matches else 'FAILED'}")
         return 0 if matches else 1
