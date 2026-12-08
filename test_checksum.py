@@ -2,7 +2,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+
+import checksum
 
 
 class ChecksumTest(unittest.TestCase):
@@ -69,6 +73,15 @@ class ChecksumTest(unittest.TestCase):
         self.assertEqual(
             output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
         )
+
+    def test_stdin_read_error_reports_failure(self):
+        with patch.object(sys, "argv", ["checksum", "-"]), patch.object(sys, "stdin") as stdin:
+            stdin.buffer.read.side_effect = OSError("simulated read failure")
+            with patch.object(sys, "stderr", new_callable=StringIO) as stderr:
+                with self.assertRaises(SystemExit) as failure:
+                    checksum.main()
+        self.assertEqual(failure.exception.code, 1)
+        self.assertEqual(stderr.getvalue(), "simulated read failure\n")
 
     def test_can_set_read_chunk_size(self):
         with tempfile.TemporaryDirectory() as folder:

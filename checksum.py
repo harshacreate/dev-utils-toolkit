@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import sys
+from contextlib import nullcontext
 
 __version__ = "1.0.0"
 
@@ -37,17 +38,13 @@ def main():
     parser.add_argument("file")
     args = parser.parse_args()
     digest = hashlib.new(args.algorithm)
-    if args.file == "-":
-        stream = sys.stdin.buffer
-        for chunk in iter(lambda: stream.read(args.chunk_size), b""):
-            digest.update(chunk)
-    else:
-        try:
-            with open(args.file, "rb") as stream:
-                for chunk in iter(lambda: stream.read(args.chunk_size), b""):
-                    digest.update(chunk)
-        except OSError as error:
-            parser.exit(1, f"{error}\n")
+    try:
+        source = nullcontext(sys.stdin.buffer) if args.file == "-" else open(args.file, "rb")
+        with source as stream:
+            for chunk in iter(lambda: stream.read(args.chunk_size), b""):
+                digest.update(chunk)
+    except OSError as error:
+        parser.exit(1, f"{error}\n")
     calculated = digest.hexdigest()
     if args.check:
         matches = calculated.lower() == args.check.lower()
