@@ -94,6 +94,14 @@ class ChecksumTest(unittest.TestCase):
             )
             self.assertEqual(output, f"{path}: OK\n")
 
+    def test_check_accepts_uppercase_digest_for_stdin(self):
+        digest = "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+        output = subprocess.check_output(
+            [sys.executable, "checksum.py", "--check", digest, "-"],
+            input=b"abc",
+        )
+        self.assertEqual(output, b"-: OK\n")
+
     def test_check_rejects_empty_digest(self):
         result = subprocess.run(
             [sys.executable, "checksum.py", "--check", "", "-"],
