@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.coverage
+coverage.xml
+*.sqlite3
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.key
+*.pem
+SESSION_HANDOFF.md
