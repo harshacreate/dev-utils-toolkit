@@ -33,6 +33,34 @@ class ChecksumTest(unittest.TestCase):
             )
             self.assertEqual(output.split()[0], "a9993e364706816aba3e25717850c26c9cd0d89d")
 
+    def test_shake_accepts_output_length_in_bytes(self):
+        for algorithm, expected in (
+            ("shake_128", "5881092dd818bf5cf8a3ddb793fbcba7"),
+            ("shake_256", "483366601360a8771c6863080cc4114d"),
+        ):
+            with self.subTest(algorithm=algorithm):
+                output = subprocess.check_output(
+                    [sys.executable, "checksum.py", "--algorithm", algorithm,
+                     "--length", "16", "--quiet", "-"],
+                    input="abc", text=True,
+                )
+                self.assertEqual(output.strip(), expected)
+
+    def test_length_is_required_only_for_shake(self):
+        for options, error in (
+            (["--algorithm", "shake_128"], "requires --length"),
+            (["--length", "16"], "--length is only valid"),
+            (["--algorithm", "shake_256", "--length", "0"], "positive integer"),
+        ):
+            with self.subTest(options=options):
+                result = subprocess.run(
+                    [sys.executable, "checksum.py", *options, "-"],
+                    input=b"", capture_output=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(error, result.stderr.decode())
+                self.assertNotIn(b"Traceback", result.stderr)
+
     def test_quiet_output_has_only_the_digest(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "data"

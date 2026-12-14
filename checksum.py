@@ -24,6 +24,10 @@ def main():
         help="hash algorithm to use (default: sha256)",
     )
     parser.add_argument(
+        "--length", metavar="BYTES", type=positive_int,
+        help="output length in bytes, required for shake_128 and shake_256",
+    )
+    parser.add_argument(
         "--quiet", action="store_true", help="print only the checksum"
     )
     parser.add_argument(
@@ -37,6 +41,11 @@ def main():
     )
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
+    if args.algorithm in ("shake_128", "shake_256"):
+        if args.length is None:
+            parser.error(f"{args.algorithm} requires --length BYTES")
+    elif args.length is not None:
+        parser.error("--length is only valid for shake_128 and shake_256")
     digest = hashlib.new(args.algorithm)
     if args.file == Path("-"):
         stream = sys.stdin.buffer
@@ -49,7 +58,7 @@ def main():
                     digest.update(chunk)
         except OSError as error:
             parser.exit(1, f"{error}\n")
-    calculated = digest.hexdigest()
+    calculated = digest.hexdigest(args.length) if args.length else digest.hexdigest()
     if args.check is not None:
         matches = calculated.lower() == args.check.lower()
         print(f"{args.file}: {'OK' if matches else 'FAILED'}")
