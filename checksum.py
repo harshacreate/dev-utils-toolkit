@@ -28,7 +28,8 @@ def main():
         help="output length in bytes, required for shake_128 and shake_256",
     )
     parser.add_argument(
-        "--quiet", action="store_true", help="print only the checksum"
+        "--quiet", action="store_true",
+        help="print only the checksum, or suppress the result with --check",
     )
     parser.add_argument(
         "--check", metavar="DIGEST", help="check the file against a known checksum"
@@ -61,7 +62,8 @@ def main():
     calculated = digest.hexdigest(args.length) if args.length else digest.hexdigest()
     if args.check is not None:
         matches = calculated.lower() == args.check.lower()
-        print(f"{args.file}: {'OK' if matches else 'FAILED'}")
+        if not args.quiet:
+            print(f"{args.file}: {'OK' if matches else 'FAILED'}")
         return 0 if matches else 1
     if args.quiet:
         print(calculated)

@@ -130,6 +130,18 @@ class ChecksumTest(unittest.TestCase):
         )
         self.assertEqual(output, b"-: OK\n")
 
+    def test_quiet_check_reports_match_and_mismatch_by_exit_status(self):
+        valid = "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+        for digest, expected_status in ((valid, 0), ("0" * 64, 1)):
+            with self.subTest(expected_status=expected_status):
+                result = subprocess.run(
+                    [sys.executable, "checksum.py", "--quiet", "--check", digest, "-"],
+                    input=b"abc", capture_output=True,
+                )
+                self.assertEqual(result.returncode, expected_status)
+                self.assertEqual(result.stdout, b"")
+                self.assertEqual(result.stderr, b"")
+
     def test_check_rejects_empty_digest(self):
         result = subprocess.run(
             [sys.executable, "checksum.py", "--check", "", "-"],
