@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 __version__ = "1.0.0"
@@ -12,6 +13,15 @@ def positive_int(value):
     if number < 1:
         raise argparse.ArgumentTypeError("must be a positive integer")
     return number
+
+
+def calculate(path, algorithm, chunk_size, length):
+    digest = hashlib.new(algorithm)
+    source = nullcontext(sys.stdin.buffer) if path == Path("-") else path.open("rb")
+    with source as stream:
+        for chunk in iter(lambda: stream.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest(length) if length else digest.hexdigest()
 
 
 def main():
@@ -47,19 +57,11 @@ def main():
             parser.error(f"{args.algorithm} requires --length BYTES")
     elif args.length is not None:
         parser.error("--length is only valid for shake_128 and shake_256")
-    digest = hashlib.new(args.algorithm)
-    if args.file == Path("-"):
-        stream = sys.stdin.buffer
-        for chunk in iter(lambda: stream.read(args.chunk_size), b""):
-            digest.update(chunk)
-    else:
-        try:
-            with args.file.open("rb") as stream:
-                for chunk in iter(lambda: stream.read(args.chunk_size), b""):
-                    digest.update(chunk)
-        except OSError as error:
-            parser.exit(1, f"{error}\n")
-    calculated = digest.hexdigest(args.length) if args.length else digest.hexdigest()
+    try:
+        calculated = calculate(args.file, args.algorithm, args.chunk_size, args.length)
+    except OSError as error:
+        print(f"{parser.prog}: {error}", file=sys.stderr)
+        return 1
     if args.check is not None:
         matches = calculated.lower() == args.check.lower()
         if not args.quiet:

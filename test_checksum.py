@@ -1,8 +1,12 @@
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+import checksum
 
 
 class ChecksumTest(unittest.TestCase):
@@ -81,6 +85,28 @@ class ChecksumTest(unittest.TestCase):
         self.assertEqual(
             output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
         )
+
+    def test_stdin_read_error_is_reported_without_closing_the_stream(self):
+        with patch.object(sys, "argv", ["checksum.py", "-"]), \
+                patch.object(sys, "stdin") as stdin, \
+                patch.object(sys, "stderr", new_callable=io.StringIO) as stderr:
+            stdin.buffer.read.side_effect = OSError("input unavailable")
+            self.assertEqual(checksum.main(), 1)
+            self.assertIn("input unavailable", stderr.getvalue())
+            self.assertNotIn("Traceback", stderr.getvalue())
+            stdin.buffer.close.assert_not_called()
+
+    def test_invalid_file_reports_an_error_even_in_quiet_mode(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "missing"
+            result = subprocess.run(
+                [sys.executable, "checksum.py", "--quiet", str(path)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(str(path), result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual(result.stdout, "")
 
     def test_can_set_read_chunk_size(self):
         with tempfile.TemporaryDirectory() as folder:
