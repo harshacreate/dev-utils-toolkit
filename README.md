@@ -8,22 +8,44 @@ What it does
 
 - Calculates a SHA-256 checksum by default. Use `--algorithm` to select another supported algorithm.
 - Reads files or standard input in 64 KiB chunks. Use `--chunk-size` to change the number of bytes read at a time.
-- Checks a supplied digest with `--check` or prints only the digest with `--quiet`.
+- Prints one digest per line with `--quiet`. Combine it with `--check` to verify silently.
 
 Run locally
 -----------
 
 The tool uses the Python 3 standard library. From the project folder, try these examples.
 
-    python3 checksum.py README.md
+    python3 checksum.py README.md checksum.py
     python3 checksum.py --algorithm sha512 README.md
     printf 'hello' | python3 checksum.py --quiet -
 
-To compare a file with a known checksum, replace DIGEST with the expected value.
+Results appear in input order. Use `-` once in the list to read standard input.
+If a file cannot be read, the command reports the error on standard error and continues with the remaining files.
+
+SHAKE output length
+-------------------
+
+For `shake_128` and `shake_256`, set `--length` to the number of output bytes.
+This example requests 16 bytes and prints 32 hexadecimal digits.
+
+    printf 'abc' | python3 checksum.py --algorithm shake_128 --length 16 --quiet -
+
+Expected output is `5881092dd818bf5cf8a3ddb793fbcba7`. Other algorithms have fixed output lengths, so omit `--length`.
+
+Verify one input
+----------------
+
+Use `--check` with one file or standard input. For a download, replace DIGEST with the trusted checksum from the publisher.
 
     python3 checksum.py --check DIGEST README.md
 
-A match prints OK and returns exit code 0. A mismatch prints FAILED and returns exit code 1.
+To detect later changes, save the current digest and compare it with the same file after editing.
+
+    digest=$(python3 checksum.py --quiet README.md)
+    python3 checksum.py --quiet --check "$digest" README.md
+
+A match prints `OK` and a mismatch prints `FAILED` unless you use `--quiet`.
+The exit code is 0 for success, 1 for a mismatch or read error, and 2 for invalid arguments.
 
 Tests
 -----
@@ -32,6 +54,6 @@ Run the tests from the project folder.
 
     python3 -m unittest discover -v
 
-The tests cover empty files, standard input, chunk sizes and matching or incorrect checksums.
+The tests cover batch processing, standard input, read errors, chunk sizes, SHAKE lengths and digest verification.
 
 [Source code](checksum.py) · [Test cases](test_checksum.py)
