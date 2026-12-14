@@ -1,3 +1,4 @@
+import hashlib
 import io
 import subprocess
 import sys
@@ -107,6 +108,48 @@ class ChecksumTest(unittest.TestCase):
             self.assertIn(str(path), result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertEqual(result.stdout, "")
+
+    def test_hashes_files_and_standard_input_in_order(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = Path(folder) / "first file"
+            last = Path(folder) / "last"
+            first.write_bytes(b"abc")
+            last.write_bytes(b"")
+            output = subprocess.check_output(
+                [sys.executable, "checksum.py", str(first), "-", str(last)],
+                input=b"\x00\xff",
+            )
+            inputs = [(first, b"abc"), ("-", b"\x00\xff"), (last, b"")]
+            self.assertEqual(output.decode().splitlines(), [
+                f"{hashlib.sha256(data).hexdigest()}  {path}" for path, data in inputs
+            ])
+
+    def test_batch_continues_after_a_missing_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            missing = Path(folder) / "missing"
+            valid = Path(folder) / "valid"
+            valid.write_bytes(b"abc")
+            result = subprocess.run(
+                [sys.executable, "checksum.py", "--quiet", str(missing), str(valid)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(str(missing), result.stderr)
+            self.assertEqual(result.stdout, hashlib.sha256(b"abc").hexdigest() + "\n")
+
+    def test_rejects_ambiguous_inputs_before_reading(self):
+        for args, message in [
+            (["--check", "abc", "first", "second"], "--check requires exactly one input"),
+            (["-", "-"], "standard input can only be read once"),
+        ]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "checksum.py", *args],
+                    input="", capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(result.stdout, "")
 
     def test_can_set_read_chunk_size(self):
         with tempfile.TemporaryDirectory() as folder:

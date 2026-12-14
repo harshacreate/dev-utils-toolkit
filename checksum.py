@@ -1,4 +1,4 @@
-"""Print the SHA-256 checksum of a file."""
+"""Calculate checksums for files or standard input."""
 import argparse
 import hashlib
 import sys
@@ -50,27 +50,36 @@ def main():
         default=65536,
         help="bytes read at a time (default: 65536)",
     )
-    parser.add_argument("file", type=Path)
+    parser.add_argument(
+        "files", metavar="FILE", type=Path, nargs="+",
+        help="one or more files to hash, using - for standard input",
+    )
     args = parser.parse_args()
+    if args.check is not None and len(args.files) != 1:
+        parser.error("--check requires exactly one input")
+    if args.files.count(Path("-")) > 1:
+        parser.error("standard input can only be read once")
     if args.algorithm in ("shake_128", "shake_256"):
         if args.length is None:
             parser.error(f"{args.algorithm} requires --length BYTES")
     elif args.length is not None:
         parser.error("--length is only valid for shake_128 and shake_256")
-    try:
-        calculated = calculate(args.file, args.algorithm, args.chunk_size, args.length)
-    except OSError as error:
-        print(f"{parser.prog}: {error}", file=sys.stderr)
-        return 1
-    if args.check is not None:
-        matches = calculated.lower() == args.check.lower()
-        if not args.quiet:
-            print(f"{args.file}: {'OK' if matches else 'FAILED'}")
-        return 0 if matches else 1
-    if args.quiet:
-        print(calculated)
-    else:
-        print(f"{calculated}  {args.file}")
+
+    status = 0
+    for path in args.files:
+        try:
+            calculated = calculate(path, args.algorithm, args.chunk_size, args.length)
+        except OSError as error:
+            print(f"{parser.prog}: {error}", file=sys.stderr)
+            status = 1
+            continue
+        if args.check is not None:
+            matches = calculated.lower() == args.check.lower()
+            if not args.quiet:
+                print(f"{path}: {'OK' if matches else 'FAILED'}")
+            return 0 if matches else 1
+        print(calculated if args.quiet else f"{calculated}  {path}")
+    return status
 
 
 if __name__ == "__main__":
