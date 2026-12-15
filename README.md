@@ -6,9 +6,9 @@ Dev Utils Toolkit includes a Python command that calculates file checksums. Use 
 What it does
 ------------
 
-- Calculates a SHA-256 checksum by default. Use `--algorithm` to select another supported algorithm.
+- Calculates a SHA-256 checksum by default. Use `--algorithm` to select another supported algorithm. Names are case-insensitive.
 - Reads files or standard input in 64 KiB chunks. Use `--chunk-size` to change the number of bytes read at a time.
-- Prints one digest per line with `--quiet`. Combine it with `--check` to verify silently.
+- Prints only the digest with `--quiet`. Combine it with `--check` to verify silently.
 
 Run locally
 -----------
@@ -21,6 +21,19 @@ The tool uses the Python 3 standard library. From the project folder, try these 
 
 Results appear in input order. Use `-` once in the list to read standard input.
 If a file cannot be read, the command reports the error on standard error and continues with the remaining files.
+
+Read batch results in Bash
+--------------------------
+
+A filename can contain a newline. Use `--zero` to end each record with a NUL byte so a script can tell where the filename ends.
+This Bash loop reads one complete record at a time and prints it in shell-escaped form.
+
+    python3 checksum.py --algorithm SHA256 --zero README.md checksum.py |
+        while IFS= read -r -d '' record; do
+            printf '%q\n' "$record"
+        done
+
+`--zero` also applies to `--quiet` digests and `--check` results. A silent check with `--quiet --check` still prints nothing on standard output.
 
 SHAKE output length
 -------------------
@@ -54,6 +67,6 @@ Run the tests from the project folder.
 
     python3 -m unittest discover -v
 
-The tests cover batch processing, standard input, read errors, chunk sizes, SHAKE lengths and digest verification.
+The tests cover batch processing, standard input, read errors, chunk sizes, NUL-terminated records, SHAKE lengths and digest verification.
 
 [Source code](checksum.py) · [Test cases](test_checksum.py)
