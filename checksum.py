@@ -12,6 +12,8 @@ def positive_int(value):
     number = int(value)
     if number < 1:
         raise argparse.ArgumentTypeError("must be a positive integer")
+    if number > sys.maxsize:
+        raise argparse.ArgumentTypeError(f"byte count must not exceed {sys.maxsize}")
     return number
 
 

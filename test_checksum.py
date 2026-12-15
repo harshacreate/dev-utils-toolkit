@@ -163,6 +163,18 @@ class ChecksumTest(unittest.TestCase):
                 output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
             )
 
+    def test_rejects_byte_counts_larger_than_the_platform_supports(self):
+        for options in (["--chunk-size"], ["--algorithm", "shake_128", "--length"]):
+            with self.subTest(options=options):
+                result = subprocess.run(
+                    [sys.executable, "checksum.py", *options, str(sys.maxsize + 1), "-"],
+                    input=b"abc", capture_output=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(options[-1].encode(), result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+                self.assertEqual(result.stdout, b"")
+
     def test_rejects_zero_chunk_size(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "data"
