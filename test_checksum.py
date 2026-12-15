@@ -149,6 +149,31 @@ class ChecksumTest(unittest.TestCase):
                 f"{hashlib.sha256(data).hexdigest()}  {path}" for path, data in inputs
             ])
 
+    @unittest.skipIf(sys.platform == "win32", "Windows forbids newlines in filenames")
+    def test_zero_delimits_paths_with_newlines(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "two\nlines"
+            path.write_bytes(b"abc")
+            output = subprocess.check_output(
+                [sys.executable, "checksum.py", "--zero", str(path), "-"], input=b"",
+            )
+            first = hashlib.sha256(b"abc").hexdigest()
+            last = hashlib.sha256(b"").hexdigest()
+            self.assertEqual(output, f"{first}  {path}\0{last}  -\0".encode())
+
+    def test_zero_works_with_quiet_and_check(self):
+        digest = hashlib.sha256(b"abc").hexdigest()
+        for options, expected in (
+            (["--quiet"], digest.encode() + b"\0"),
+            (["--check", digest], b"-: OK\0"),
+            (["--quiet", "--check", digest], b""),
+        ):
+            with self.subTest(options=options):
+                output = subprocess.check_output(
+                    [sys.executable, "checksum.py", "--zero", *options, "-"], input=b"abc",
+                )
+                self.assertEqual(output, expected)
+
     def test_batch_continues_after_a_missing_file(self):
         with tempfile.TemporaryDirectory() as folder:
             missing = Path(folder) / "missing"

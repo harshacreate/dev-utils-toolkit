@@ -45,6 +45,10 @@ def main():
         help="print only the checksum, or suppress the result with --check",
     )
     parser.add_argument(
+        "--zero", dest="terminator", action="store_const", const="\0", default="\n",
+        help="end each result with a NUL byte instead of a newline",
+    )
+    parser.add_argument(
         "--check", metavar="DIGEST", help="check the file against a known checksum"
     )
     parser.add_argument(
@@ -81,9 +85,9 @@ def main():
         if args.check is not None:
             matches = calculated.lower() == args.check.lower()
             if not args.quiet:
-                print(f"{path}: {'OK' if matches else 'FAILED'}")
+                print(f"{path}: {'OK' if matches else 'FAILED'}", end=args.terminator)
             return 0 if matches else 1
-        print(calculated if args.quiet else f"{calculated}  {path}")
+        print(calculated if args.quiet else f"{calculated}  {path}", end=args.terminator)
     return status
 
 
