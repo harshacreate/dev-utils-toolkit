@@ -31,9 +31,10 @@ def main():
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "--algorithm",
+        type=str.lower,
         choices=sorted(hashlib.algorithms_guaranteed),
         default="sha256",
-        help="hash algorithm to use (default: sha256)",
+        help="hash algorithm, case-insensitive (default: sha256)",
     )
     parser.add_argument(
         "--length", metavar="BYTES", type=positive_int,

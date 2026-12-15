@@ -38,6 +38,19 @@ class ChecksumTest(unittest.TestCase):
             )
             self.assertEqual(output.split()[0], "a9993e364706816aba3e25717850c26c9cd0d89d")
 
+    def test_algorithm_names_ignore_case(self):
+        for name, options, expected in (
+            ("Sha256", [], hashlib.sha256(b"abc").hexdigest()),
+            ("SHAKE_128", ["--length", "16"], hashlib.shake_128(b"abc").hexdigest(16)),
+        ):
+            with self.subTest(name=name):
+                result = subprocess.run(
+                    [sys.executable, "checksum.py", "--algorithm", name, *options, "--quiet", "-"],
+                    input=b"abc", capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.decode(), expected + "\n")
+
     def test_shake_accepts_output_length_in_bytes(self):
         for algorithm, expected in (
             ("shake_128", "5881092dd818bf5cf8a3ddb793fbcba7"),
