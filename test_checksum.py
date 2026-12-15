@@ -100,6 +100,18 @@ class ChecksumTest(unittest.TestCase):
             output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
         )
 
+    def test_unavailable_algorithm_fails_before_reading_input(self):
+        with patch.object(sys, "argv", ["checksum.py", "--algorithm", "md5", "-"]), \
+                patch.object(sys, "stdin") as stdin, \
+                patch.object(sys, "stderr", new_callable=io.StringIO) as stderr, \
+                patch.object(hashlib, "new", side_effect=ValueError("disabled by policy")):
+            with self.assertRaises(SystemExit) as exit_error:
+                checksum.main()
+            self.assertEqual(exit_error.exception.code, 2)
+            self.assertIn("md5", stderr.getvalue().splitlines()[-1])
+            self.assertIn("disabled by policy", stderr.getvalue())
+            stdin.buffer.read.assert_not_called()
+
     def test_stdin_read_error_is_reported_without_closing_the_stream(self):
         with patch.object(sys, "argv", ["checksum.py", "-"]), \
                 patch.object(sys, "stdin") as stdin, \

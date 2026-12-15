@@ -72,6 +72,8 @@ def main():
     for path in args.files:
         try:
             calculated = calculate(path, args.algorithm, args.chunk_size, args.length)
+        except ValueError as error:
+            parser.error(f"cannot calculate {args.algorithm}: {error}")
         except OSError as error:
             print(f"{parser.prog}: {error}", file=sys.stderr)
             status = 1
