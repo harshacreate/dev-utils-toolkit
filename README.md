@@ -19,7 +19,12 @@ The tool uses the Python 3 standard library. From the project folder, try these 
     python3 checksum.py --algorithm sha512 README.md
     printf 'hello' | python3 checksum.py --quiet -
 
+Options can appear between file names and apply to the entire batch.
+
+    python3 checksum.py README.md --quiet checksum.py
+
 Results appear in input order. Use `-` once in the list to read standard input.
+For file names that start with a dash, put options first and use `--` before the files, as in `python3 checksum.py --quiet -- -notes.txt`.
 If a file cannot be read, the command reports the error on standard error and continues with the remaining files.
 
 Read batch results in Bash

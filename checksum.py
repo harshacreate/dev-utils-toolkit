@@ -61,7 +61,11 @@ def main():
         "files", metavar="FILE", type=Path, nargs="+",
         help="one or more files to hash, using - for standard input",
     )
-    args = parser.parse_args()
+    # Older Python versions can drop a leading -- during intermixed parsing.
+    if "--" in sys.argv[1:]:
+        args = parser.parse_args()
+    else:
+        args = parser.parse_intermixed_args()
     if args.check is not None and len(args.files) != 1:
         parser.error("--check requires exactly one input")
     if args.files.count(Path("-")) > 1:

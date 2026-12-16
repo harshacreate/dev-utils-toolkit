@@ -149,6 +149,29 @@ class ChecksumTest(unittest.TestCase):
                 f"{hashlib.sha256(data).hexdigest()}  {path}" for path, data in inputs
             ])
 
+    def test_options_between_inputs_preserve_order(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "first"
+            path.write_bytes(b"abc")
+            result = subprocess.run(
+                [sys.executable, "checksum.py", str(path), "--quiet", "-"],
+                input=b"xyz", capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.decode().splitlines(), [
+                hashlib.sha256(data).hexdigest() for data in (b"abc", b"xyz")
+            ])
+
+    def test_double_dash_keeps_option_like_filename_literal(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "--quiet").write_bytes(b"abc")
+            output = subprocess.check_output(
+                [sys.executable, str(Path("checksum.py").resolve()), "--", "--quiet"],
+                cwd=folder,
+                text=True,
+            )
+            self.assertEqual(output, f"{hashlib.sha256(b'abc').hexdigest()}  --quiet\n")
+
     @unittest.skipIf(sys.platform == "win32", "Windows forbids newlines in filenames")
     def test_zero_delimits_paths_with_newlines(self):
         with tempfile.TemporaryDirectory() as folder:
