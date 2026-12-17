@@ -57,6 +57,13 @@ Use `--check` with one file or standard input. For a download, replace DIGEST wi
 
     python3 checksum.py --check DIGEST README.md
 
+To verify the three bytes `abc` from standard input, use their SHA-256 digest.
+
+    printf 'abc' | python3 checksum.py --check ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad -
+
+This prints `-: OK`. Try `printf 'abc\n'` in the same command to see `-: FAILED`.
+The trailing newline changes the input by one byte.
+
 To detect later changes, save the current digest and compare it with the same file after editing.
 
     digest=$(python3 checksum.py --quiet README.md)
