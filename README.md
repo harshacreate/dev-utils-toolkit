@@ -48,7 +48,15 @@ This example requests 16 bytes and prints 32 hexadecimal digits.
 
     printf 'abc' | python3 checksum.py --algorithm shake_128 --length 16 --quiet -
 
-Expected output is `5881092dd818bf5cf8a3ddb793fbcba7`. Other algorithms have fixed output lengths, so omit `--length`.
+Expected output is `5881092dd818bf5cf8a3ddb793fbcba7`.
+
+To verify a SHAKE digest, divide the number of hexadecimal digits by two to get
+the byte count for `--length`. For this 32-digit digest, use `--length 16`.
+
+    printf 'abc' | python3 checksum.py --algorithm shake_128 --length 16 --check 5881092dd818bf5cf8a3ddb793fbcba7 -
+
+This prints `-: OK`. Changing the length to 32 requests twice as many bytes, so
+the check prints `-: FAILED`. For fixed-length algorithms, omit `--length`.
 
 Verify one input
 ----------------
