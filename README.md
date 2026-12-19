@@ -33,10 +33,14 @@ Read batch results in Bash
 A filename can contain a newline. Use `--zero` to end each record with a NUL byte so a script can tell where the filename ends.
 This Bash loop reads one complete record at a time and prints it in shell-escaped form.
 
+    set -o pipefail
     python3 checksum.py --algorithm SHA256 --zero README.md checksum.py |
         while IFS= read -r -d '' record; do
             printf '%q\n' "$record"
         done
+
+`pipefail` preserves a nonzero exit status if a checksum input cannot be read, even when the loop succeeds.
+Without it, Bash reports only the loop's exit status, which can hide a read error.
 
 `--zero` also applies to `--quiet` digests and `--check` results. A silent check with `--quiet --check` still prints nothing on standard output.
 
