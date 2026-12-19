@@ -84,6 +84,13 @@ To detect later changes, save the current digest and compare it with the same fi
 A match prints `OK` and a mismatch prints `FAILED` unless you use `--quiet`.
 The exit code is 0 for success, 1 for a mismatch or read error, and 2 for invalid arguments.
 
+Trust the expected checksum
+---------------------------
+
+Get the expected checksum from the publisher's official HTTPS website or a verified release manifest.
+A matching checksum confirms that the file matches that digest; it does not establish who published the file or whether it is safe to run.
+If the file and its checksum both come from an untrusted source, a successful check is not evidence of authenticity.
+
 Tests
 -----
 
