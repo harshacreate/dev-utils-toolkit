@@ -175,6 +175,19 @@ class ChecksumTest(unittest.TestCase):
                 hashlib.sha256(data).hexdigest() for data in (b"abc", b"xyz")
             ])
 
+    def test_options_before_separator_apply_to_literal_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "--version").write_bytes(b"file")
+            result = subprocess.run(
+                [sys.executable, str(Path("checksum.py").resolve()),
+                 "-", "--quiet", "--", "--version"],
+                cwd=folder, input=b"pipe", capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.decode().splitlines(), [
+                hashlib.sha256(data).hexdigest() for data in (b"pipe", b"file")
+            ])
+
     def test_double_dash_keeps_option_like_filename_literal(self):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "--quiet").write_bytes(b"abc")

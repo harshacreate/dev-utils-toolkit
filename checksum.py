@@ -56,15 +56,19 @@ def main():
         default=65536,
         help="bytes read at a time (default: 65536)",
     )
+    # Keep option-like filenames out of both passes of intermixed parsing.
+    argv = sys.argv[1:]
+    literal_files = []
+    if "--" in argv:
+        boundary = argv.index("--")
+        literal_files = argv[boundary + 1:]
+        argv = argv[:boundary]
     parser.add_argument(
-        "files", metavar="FILE", nargs="+",
+        "files", metavar="FILE", nargs="*" if literal_files else "+",
         help="one or more files to hash, using - for standard input",
     )
-    # Older Python versions can drop a leading -- during intermixed parsing.
-    if "--" in sys.argv[1:]:
-        args = parser.parse_args()
-    else:
-        args = parser.parse_intermixed_args()
+    args = parser.parse_intermixed_args(argv)
+    args.files.extend(literal_files)
     if args.check is not None and len(args.files) != 1:
         parser.error("--check requires exactly one input")
     if args.files.count("-") > 1:
