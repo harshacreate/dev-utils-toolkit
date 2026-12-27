@@ -112,6 +112,19 @@ class ChecksumTest(unittest.TestCase):
             self.assertIn("disabled by policy", stderr.getvalue())
             stdin.buffer.read.assert_not_called()
 
+    def test_unavailable_stdin_does_not_skip_remaining_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "data"
+            path.write_bytes(b"abc")
+            with patch.object(sys, "argv", ["checksum.py", "--quiet", "-", str(path)]), \
+                    patch.object(sys, "stdin", None), \
+                    patch.object(sys, "stderr", new_callable=io.StringIO) as stderr, \
+                    patch.object(sys, "stdout", new_callable=io.StringIO) as stdout:
+                self.assertEqual(checksum.main(), 1)
+                self.assertIn("standard input", stderr.getvalue())
+                expected = hashlib.sha256(b"abc").hexdigest()
+                self.assertEqual(stdout.getvalue(), expected + "\n")
+
     def test_stdin_read_error_is_reported_without_closing_the_stream(self):
         with patch.object(sys, "argv", ["checksum.py", "-"]), \
                 patch.object(sys, "stdin") as stdin, \

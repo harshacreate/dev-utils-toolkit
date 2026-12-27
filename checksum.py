@@ -18,7 +18,13 @@ def positive_int(value):
 
 def calculate(path, algorithm, chunk_size, length):
     digest = hashlib.new(algorithm)
-    source = nullcontext(sys.stdin.buffer) if path == "-" else open(path, "rb")
+    if path == "-":
+        stream = getattr(sys.stdin, "buffer", None)
+        if stream is None:
+            raise OSError("standard input is unavailable")
+        source = nullcontext(stream)
+    else:
+        source = open(path, "rb")
     with source as stream:
         for chunk in iter(lambda: stream.read(chunk_size), b""):
             digest.update(chunk)
