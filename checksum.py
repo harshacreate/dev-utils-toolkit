@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import sys
 from contextlib import nullcontext
-from pathlib import Path
 
 __version__ = "1.0.0"
 
@@ -19,7 +18,7 @@ def positive_int(value):
 
 def calculate(path, algorithm, chunk_size, length):
     digest = hashlib.new(algorithm)
-    source = nullcontext(sys.stdin.buffer) if path == Path("-") else path.open("rb")
+    source = nullcontext(sys.stdin.buffer) if path == "-" else open(path, "rb")
     with source as stream:
         for chunk in iter(lambda: stream.read(chunk_size), b""):
             digest.update(chunk)
@@ -58,7 +57,7 @@ def main():
         help="bytes read at a time (default: 65536)",
     )
     parser.add_argument(
-        "files", metavar="FILE", type=Path, nargs="+",
+        "files", metavar="FILE", nargs="+",
         help="one or more files to hash, using - for standard input",
     )
     # Older Python versions can drop a leading -- during intermixed parsing.
@@ -68,7 +67,7 @@ def main():
         args = parser.parse_intermixed_args()
     if args.check is not None and len(args.files) != 1:
         parser.error("--check requires exactly one input")
-    if args.files.count(Path("-")) > 1:
+    if args.files.count("-") > 1:
         parser.error("standard input can only be read once")
     if args.algorithm in ("shake_128", "shake_256"):
         if args.length is None:

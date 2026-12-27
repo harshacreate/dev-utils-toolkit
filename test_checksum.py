@@ -149,6 +149,19 @@ class ChecksumTest(unittest.TestCase):
                 f"{hashlib.sha256(data).hexdigest()}  {path}" for path, data in inputs
             ])
 
+    def test_explicit_dash_file_and_stdin_are_distinct(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "-").write_bytes(b"file")
+            result = subprocess.run(
+                [sys.executable, str(Path("checksum.py").resolve()), "./-", "-"],
+                cwd=folder, input=b"pipe", capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.decode().splitlines(), [
+                f"{hashlib.sha256(b'file').hexdigest()}  ./-",
+                f"{hashlib.sha256(b'pipe').hexdigest()}  -",
+            ])
+
     def test_options_between_inputs_preserve_order(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "first"
