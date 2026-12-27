@@ -23,9 +23,16 @@ Options can appear between file names and apply to the entire batch.
 
     python3 checksum.py README.md --quiet checksum.py
 
-Results appear in input order. Use `-` once in the list to read standard input.
-For file names that start with a dash, put options first and use `--` before the files, as in `python3 checksum.py --quiet -- -notes.txt`.
-If a file cannot be read, the command reports the error on standard error and continues with the remaining files.
+Results appear in input order. Use a bare `-` once to read standard input.
+Use `./-` for a file named `-` in the current directory. This example reads the file first, then the piped text.
+
+    printf 'hello' | python3 checksum.py ./- -
+
+Put `--` before any filenames that look like options. In this example, `--quiet` applies to both files and `-notes.txt` is a filename.
+
+    python3 checksum.py README.md --quiet -- -notes.txt
+
+A bare `-` still reads standard input after `--`. If a file cannot be read or standard input is unavailable, the command reports the error on standard error, processes the remaining files and exits with status 1.
 
 Read batch results in Bash
 --------------------------
