@@ -32,6 +32,11 @@ Put `--` before any filenames that look like options. In this example, `--quiet`
 
     python3 checksum.py README.md --quiet -- -notes.txt
 
+To hash all matching files in the current directory, start the wildcard pattern with `./`.
+The shell then passes a name like `-sample.py` as `./-sample.py`, so the tool treats it as a file.
+
+    python3 checksum.py ./*.py
+
 A bare `-` still reads standard input after `--`. If a file cannot be read or standard input is unavailable, the command reports the error on standard error, processes the remaining files and exits with status 1.
 
 Read batch results in Bash
