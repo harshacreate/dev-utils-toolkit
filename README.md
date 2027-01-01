@@ -96,6 +96,15 @@ To detect later changes, save the current digest and compare it with the same fi
 A match prints `OK` and a mismatch prints `FAILED` unless you use `--quiet`.
 The exit code is 0 for success, 1 for a mismatch or read error, and 2 for invalid arguments.
 
+Compare two copies
+------------------
+
+To check a backup, calculate the digest of the original file and verify the copy against it.
+The `&&` skips the check if the original cannot be read.
+
+    digest=$(python3 checksum.py --quiet original.zip) &&
+        python3 checksum.py --check "$digest" backup.zip
+
 Trust the expected checksum
 ---------------------------
 
