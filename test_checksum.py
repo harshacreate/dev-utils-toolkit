@@ -100,6 +100,14 @@ class ChecksumTest(unittest.TestCase):
             output, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
         )
 
+    def test_stdin_includes_partial_chunk_after_64_kib(self):
+        data = bytes(range(256)) * 256 + b"\x00\r\n\xff"
+        output = subprocess.check_output(
+            [sys.executable, "checksum.py", "--quiet", "-"],
+            input=data,
+        )
+        self.assertEqual(output.decode("ascii").strip(), hashlib.sha256(data).hexdigest())
+
     def test_unavailable_algorithm_fails_before_reading_input(self):
         with patch.object(sys, "argv", ["checksum.py", "--algorithm", "md5", "-"]), \
                 patch.object(sys, "stdin") as stdin, \
